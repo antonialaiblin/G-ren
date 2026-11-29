@@ -1686,6 +1686,7 @@ $('login-form').addEventListener('submit', async (e) => {
     $('login-pw').value = '';
     authView = 'start';
     await load();
+    if (r.newPassword) setTimeout(() => window.alert?.('Dein neues Passwort ist gespeichert. Merk es dir gut! 🔑'), 300);
   } catch (e2) {
     err('login-error', e2.message);
   } finally { if (btn) btn.disabled = false; }
@@ -1697,6 +1698,7 @@ $('auth-forgot').onclick = async () => {
   if (!name) { t.textContent = 'Gib oben zuerst deinen Namen ein.'; t.hidden = false; return; }
   try {
     const r = await api('/api/forgot', { username: name, notify: true });
+    if (r.newpw) { t.textContent = 'Dein Passwort wurde zurückgesetzt. Denk dir einfach ein neues aus, tipp es oben ein und melde dich an.'; t.hidden = false; return; }
     t.textContent = (r.hint ? `Deine Merkhilfe: „${r.hint}“. ` : '')
       + `Wenn du es trotzdem nicht mehr weißt: ${r.admin} sieht jetzt, dass du ein neues Passwort brauchst, und kann dir eins geben. Deine Auslosung und Wünsche bleiben erhalten.`;
   } catch (e2) { t.textContent = e2.message; }
