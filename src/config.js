@@ -27,7 +27,7 @@ export const RESET = {};
 // Passwort zurücksetzen, ohne dass etwas verloren geht (Profil, Geburtstag, Bild, Auslosung bleiben):
 // Person eintragen und die Zahl um 1 erhöhen. Beim nächsten Anmelden wird das Passwort, das sie eintippt,
 // ihr neues Passwort. Beim nächsten Mal für dieselbe Person: 2.
-export const NEUES_PASSWORT = { Emma: 1, Milli: 1, Lilly: 1 };
+export const NEUES_PASSWORT = { Emma: 1, Milli: 1, Lilly: 1, Leo: 1 };
 
 // Friendsmas: steht automatisch im Kalender. Am Tag danach verschwindet der Wichtel-Brief von der Übersicht.
 export const FRIENDSMAS = '2026-12-12';
