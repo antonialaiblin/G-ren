@@ -51,6 +51,8 @@ Namen, Größen, Budget und Bescherung stehen in `src/config.js`.
 
 - Größe, Budget oder Bescherung ändern: einfach anpassen, die Auslosung bleibt gleich.
 - **Passwort vergessen**: Die Admin setzt in der Übersicht unter „🔑 Accounts verwalten“ ein neues Passwort.
+- **Neues Passwort selbst wählen lassen**: in `NEUES_PASSWORT` die Person eintragen, z. B. `{ Emma: 1 }` (beim nächsten Mal `2`). Ihr altes Passwort gilt nicht mehr;
+  beim nächsten Anmelden wird das Passwort, das sie eintippt, ihr neues. Profil, Geburtstag, Auslosung und Wünsche bleiben.
 - Notfall, falls die Admin selbst nicht mehr reinkommt: in `RESET` die Person eintragen, z. B. `{ Lilly: 1 }` (beim nächsten Mal `2`). Ihr Account wird gelöscht,
   sie registriert sich neu und wählt wieder ihren Namen. Auslosung und Wünsche bleiben.
 - **Neu auslosen** (z. B. wenn jemand dazukommt): `ROUND` ändern, etwa auf `'2026-b'`.

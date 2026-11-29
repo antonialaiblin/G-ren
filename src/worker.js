@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { PEOPLE, BUDGET, BESCHERUNG, ROUND, RESET, ADMIN, FRIENDSMAS, FESTE_TERMINE } from './config.js';
+import { PEOPLE, BUDGET, BESCHERUNG, ROUND, RESET, NEUES_PASSWORT, ADMIN, FRIENDSMAS, FESTE_TERMINE } from './config.js';
 import { draw, hashPin, addToPairs, removeFromPairs } from './draw.js';
 import { pwHash, hashPw, pwOk, newToken, cleanUsername } from './auth.js';
 import { newVapidKeys, sendPush, pushEndpointOk } from './push.js';
@@ -43,6 +43,7 @@ export class Wichtel extends DurableObject {
     s.fails ||= {};
     s.wishes ||= {};
     s.resets ||= {};
+    s.newpws ||= {};
     s.events ||= [];
     s.push ||= {};
     s.guests ||= {};   // Gastzugänge: id -> { id, name, code, areas, size, at, revoked }
@@ -122,6 +123,21 @@ export class Wichtel extends DurableObject {
       }
       delete s.pins[person];
       s.resets[person] = n;
+      changed = true;
+    }
+    // Passwort zurücksetzen (NEUES_PASSWORT in config.js): beim nächsten Anmelden wählt sie ein neues
+    for (const [person, n] of Object.entries(NEUES_PASSWORT || {})) {
+      if ((s.newpws[person] || 0) >= n) continue;
+      for (const [key, a] of Object.entries(s.accounts)) {
+        if (a.person !== person) continue;
+        a.newpw = true;
+        a.hash = null;
+        a.forgot = null;
+        for (const [t, sess] of Object.entries(s.sessions)) if (sess.user === key) delete s.sessions[t];
+        delete s.fails[key];
+      }
+      delete s.fails[person.toLowerCase()];
+      s.newpws[person] = n;
       changed = true;
     }
     if (changed) await this.ctx.storage.put('state', s);
@@ -329,6 +345,15 @@ export class Wichtel extends DurableObject {
         s.accounts[legacy.toLowerCase()] = a;
         delete s.pins[legacy];
       }
+      // Passwort wurde zurückgesetzt: das eingetippte wird ihr neues Passwort
+      if (a?.newpw) {
+        if (!pwOk(body.password)) return json({ error: 'Dein Passwort wurde zurückgesetzt. Denk dir ein neues aus (mindestens 4 Zeichen) und tipp es oben ein.' }, 400);
+        Object.assign(a, await hashPw(body.password), { newpw: false, forgot: null });
+        delete s.fails[name];
+        const t = startSession(a.username.toLowerCase());
+        await save();
+        return json({ token: t, account: accountInfo(a), newPassword: true });
+      }
       if (!a || typeof body.password !== 'string' || (await pwHash(body.password, a.salt)) !== a.hash) {
         f.n += 1;
         if (f.n >= MAX_TRIES) { f.n = 0; f.until = Date.now() + LOCK_MS; }
@@ -347,7 +372,7 @@ export class Wichtel extends DurableObject {
       const a = findAcct(body.username);
       // Die Admin sieht dann in „Accounts verwalten“, wer ein neues Passwort braucht
       if (a && body.notify && !a.forgot) { a.forgot = Date.now(); await save(); }
-      return json({ hint: a?.hint || null, admin: ADMIN });
+      return json({ hint: a?.hint || null, admin: ADMIN, newpw: !!a?.newpw });
     }
 
     // ---------- Gast: mit Einladungslink anmelden ----------
