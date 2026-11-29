@@ -22,7 +22,7 @@ export const ADMIN = 'Toni';
 // Notfall, falls die Admin selbst nicht mehr reinkommt: Hier die Person eintragen und die Zahl um 1 erhöhen,
 // z. B. { Lilly: 1 }. Dann ist ihr Account gelöscht und sie kann sich neu registrieren.
 // Ihre Auslosung und ihre Wünsche bleiben erhalten. Beim nächsten Mal: { Lilly: 2 }.
-export const RESET = {};
+export const RESET = { Leo: 1 };
 
 // Passwort zurücksetzen, ohne dass etwas verloren geht (Profil, Geburtstag, Bild, Auslosung bleiben):
 // Person eintragen und die Zahl um 1 erhöhen. Beim nächsten Anmelden wird das Passwort, das sie eintippt,
